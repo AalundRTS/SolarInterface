@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Battery Charge Planner",
+        "description": "Finds the cheapest time to charge the house battery from the grid and programs the Growatt SPH 'Battery first' time slot via Solar Assistant.",
+        "data": {
+          "name": "Name",
+          "price_sensor": "Electricity price sensor",
+          "soc_sensor": "Battery state of charge sensor",
+          "battery_capacity": "Battery capacity",
+          "charge_power": "Grid charge power",
+          "efficiency": "Charge efficiency",
+          "target_soc": "Target state of charge",
+          "max_price": "Maximum price",
+          "min_spread": "Minimum saving",
+          "slot1_start": "Battery first slot 1 start",
+          "slot1_end": "Battery first slot 1 end",
+          "slot1_enable": "Battery first slot 1 enabled",
+          "slot2_start": "Battery first slot 2 start",
+          "slot2_end": "Battery first slot 2 end",
+          "slot2_enable": "Battery first slot 2 enabled",
+          "stop_soc_number": "Battery first stop charge SoC",
+          "charge_rate_number": "Battery first charge rate",
+          "charge_rate": "Charge rate to set",
+          "ac_charge_switch": "AC (grid) charge switch"
+        },
+        "data_description": {
+          "price_sensor": "Sensor with raw_today/raw_tomorrow attributes, e.g. Energi Data Service or Nordpool (incl. tariffs).",
+          "soc_sensor": "Solar Assistant battery SoC sensor.",
+          "charge_power": "Power drawn from the grid while charging (Growatt SPH 3600: about 3 kW).",
+          "efficiency": "Share of grid energy that ends up in the battery.",
+          "max_price": "Only charge when the window's average price is at or below this value. Leave empty for no limit.",
+          "min_spread": "Only charge when the average price of the remaining period is at least this much higher than the window's average price.",
+          "slot2_start": "Optional. Used when the cheapest window crosses midnight. Leave all slot 2 fields empty to keep windows within one day.",
+          "ac_charge_switch": "Optional. Turned on when a window is scheduled, if your inverter exposes it.",
+          "charge_rate": "Value written to the charge rate entity, in percent."
+        }
+      }
+    },
+    "error": {
+      "invalid_price_sensor": "The sensor has no raw_today attribute with prices.",
+      "incomplete_slot2": "Fill in all three slot 2 entities, or leave all empty."
+    },
+    "abort": {
+      "already_configured": "This inverter slot is already used by another planner."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Battery Charge Planner",
+        "data": {
+          "price_sensor": "Electricity price sensor",
+          "soc_sensor": "Battery state of charge sensor",
+          "battery_capacity": "Battery capacity",
+          "charge_power": "Grid charge power",
+          "efficiency": "Charge efficiency",
+          "target_soc": "Target state of charge",
+          "max_price": "Maximum price",
+          "min_spread": "Minimum saving",
+          "slot1_start": "Battery first slot 1 start",
+          "slot1_end": "Battery first slot 1 end",
+          "slot1_enable": "Battery first slot 1 enabled",
+          "slot2_start": "Battery first slot 2 start",
+          "slot2_end": "Battery first slot 2 end",
+          "slot2_enable": "Battery first slot 2 enabled",
+          "stop_soc_number": "Battery first stop charge SoC",
+          "charge_rate_number": "Battery first charge rate",
+          "charge_rate": "Charge rate to set",
+          "ac_charge_switch": "AC (grid) charge switch"
+        },
+        "data_description": {
+          "price_sensor": "Sensor with raw_today/raw_tomorrow attributes, e.g. Energi Data Service or Nordpool (incl. tariffs).",
+          "soc_sensor": "Solar Assistant battery SoC sensor.",
+          "charge_power": "Power drawn from the grid while charging (Growatt SPH 3600: about 3 kW).",
+          "efficiency": "Share of grid energy that ends up in the battery.",
+          "max_price": "Only charge when the window's average price is at or below this value. Leave empty for no limit.",
+          "min_spread": "Only charge when the average price of the remaining period is at least this much higher than the window's average price.",
+          "slot2_start": "Optional. Used when the cheapest window crosses midnight. Leave all slot 2 fields empty to keep windows within one day.",
+          "ac_charge_switch": "Optional. Turned on when a window is scheduled, if your inverter exposes it.",
+          "charge_rate": "Value written to the charge rate entity, in percent."
+        }
+      }
+    },
+    "error": {
+      "invalid_price_sensor": "The sensor has no raw_today attribute with prices.",
+      "incomplete_slot2": "Fill in all three slot 2 entities, or leave all empty."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "planned": "Planned",
+          "waiting": "Waiting to schedule",
+          "scheduled": "Scheduled in inverter",
+          "charging": "Charging",
+          "battery_full": "Battery full",
+          "price_too_high": "Price too high",
+          "spread_too_small": "Saving too small",
+          "no_prices": "No prices",
+          "no_soc": "No SoC",
+          "error": "Error"
+        }
+      },
+      "charge_start": {
+        "name": "Charge start"
+      },
+      "charge_end": {
+        "name": "Charge end"
+      },
+      "average_price": {
+        "name": "Charge window average price"
+      },
+      "reference_price": {
+        "name": "Average price for the period"
+      },
+      "estimated_cost": {
+        "name": "Estimated charge cost"
+      },
+      "grid_energy": {
+        "name": "Grid energy needed"
+      }
+    },
+    "binary_sensor": {
+      "charge_window_active": {
+        "name": "Charge window active"
+      }
+    },
+    "switch": {
+      "automatic_control": {
+        "name": "Automatic control"
+      }
+    }
+  }
+}

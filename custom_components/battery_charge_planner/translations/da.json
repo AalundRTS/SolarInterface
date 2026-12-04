@@ -1,0 +1,138 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Batteriladeplanlægger",
+        "description": "Finder det billigste tidspunkt at oplade husbatteriet fra nettet og programmerer Growatt SPH 'Battery first'-tidsrummet via Solar Assistant.",
+        "data": {
+          "name": "Navn",
+          "price_sensor": "Elpris-sensor",
+          "soc_sensor": "Batteriets ladetilstand (SoC)",
+          "battery_capacity": "Batterikapacitet",
+          "charge_power": "Ladeeffekt fra nettet",
+          "efficiency": "Ladevirkningsgrad",
+          "target_soc": "Mål for ladetilstand",
+          "max_price": "Maksimal pris",
+          "min_spread": "Minimal besparelse",
+          "slot1_start": "Battery first tidsrum 1 start",
+          "slot1_end": "Battery first tidsrum 1 slut",
+          "slot1_enable": "Battery first tidsrum 1 aktiv",
+          "slot2_start": "Battery first tidsrum 2 start",
+          "slot2_end": "Battery first tidsrum 2 slut",
+          "slot2_enable": "Battery first tidsrum 2 aktiv",
+          "stop_soc_number": "Battery first stop-ladning SoC",
+          "charge_rate_number": "Battery first laderate",
+          "charge_rate": "Laderate der skal sættes",
+          "ac_charge_switch": "AC-ladning (fra net) kontakt"
+        },
+        "data_description": {
+          "price_sensor": "Sensor med raw_today/raw_tomorrow-attributter, fx Energi Data Service eller Nordpool (inkl. tariffer).",
+          "soc_sensor": "Solar Assistants SoC-sensor for batteriet.",
+          "charge_power": "Effekt fra nettet under opladning (Growatt SPH 3600: ca. 3 kW).",
+          "efficiency": "Andel af energien fra nettet der ender i batteriet.",
+          "max_price": "Oplad kun når gennemsnitsprisen i vinduet er højst denne værdi. Lad stå tom for ingen grænse.",
+          "min_spread": "Oplad kun når gennemsnitsprisen for resten af perioden er mindst så meget højere end vinduets gennemsnitspris.",
+          "slot2_start": "Valgfri. Bruges når det billigste vindue går over midnat. Lad alle tidsrum 2-felter være tomme for at holde vinduer inden for ét døgn.",
+          "ac_charge_switch": "Valgfri. Tændes når et vindue planlægges, hvis din inverter har den.",
+          "charge_rate": "Værdi der skrives til laderate-entiteten, i procent."
+        }
+      }
+    },
+    "error": {
+      "invalid_price_sensor": "Sensoren har ingen raw_today-attribut med priser.",
+      "incomplete_slot2": "Udfyld alle tre tidsrum 2-entiteter, eller lad alle være tomme."
+    },
+    "abort": {
+      "already_configured": "Dette tidsrum på inverteren bruges allerede af en anden planlægger."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Batteriladeplanlægger",
+        "data": {
+          "price_sensor": "Elpris-sensor",
+          "soc_sensor": "Batteriets ladetilstand (SoC)",
+          "battery_capacity": "Batterikapacitet",
+          "charge_power": "Ladeeffekt fra nettet",
+          "efficiency": "Ladevirkningsgrad",
+          "target_soc": "Mål for ladetilstand",
+          "max_price": "Maksimal pris",
+          "min_spread": "Minimal besparelse",
+          "slot1_start": "Battery first tidsrum 1 start",
+          "slot1_end": "Battery first tidsrum 1 slut",
+          "slot1_enable": "Battery first tidsrum 1 aktiv",
+          "slot2_start": "Battery first tidsrum 2 start",
+          "slot2_end": "Battery first tidsrum 2 slut",
+          "slot2_enable": "Battery first tidsrum 2 aktiv",
+          "stop_soc_number": "Battery first stop-ladning SoC",
+          "charge_rate_number": "Battery first laderate",
+          "charge_rate": "Laderate der skal sættes",
+          "ac_charge_switch": "AC-ladning (fra net) kontakt"
+        },
+        "data_description": {
+          "price_sensor": "Sensor med raw_today/raw_tomorrow-attributter, fx Energi Data Service eller Nordpool (inkl. tariffer).",
+          "soc_sensor": "Solar Assistants SoC-sensor for batteriet.",
+          "charge_power": "Effekt fra nettet under opladning (Growatt SPH 3600: ca. 3 kW).",
+          "efficiency": "Andel af energien fra nettet der ender i batteriet.",
+          "max_price": "Oplad kun når gennemsnitsprisen i vinduet er højst denne værdi. Lad stå tom for ingen grænse.",
+          "min_spread": "Oplad kun når gennemsnitsprisen for resten af perioden er mindst så meget højere end vinduets gennemsnitspris.",
+          "slot2_start": "Valgfri. Bruges når det billigste vindue går over midnat. Lad alle tidsrum 2-felter være tomme for at holde vinduer inden for ét døgn.",
+          "ac_charge_switch": "Valgfri. Tændes når et vindue planlægges, hvis din inverter har den.",
+          "charge_rate": "Værdi der skrives til laderate-entiteten, i procent."
+        }
+      }
+    },
+    "error": {
+      "invalid_price_sensor": "Sensoren har ingen raw_today-attribut med priser.",
+      "incomplete_slot2": "Udfyld alle tre tidsrum 2-entiteter, eller lad alle være tomme."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "planned": "Planlagt",
+          "waiting": "Venter på at blive sat",
+          "scheduled": "Sat i inverter",
+          "charging": "Lader",
+          "battery_full": "Batteri fuldt",
+          "price_too_high": "Pris for høj",
+          "spread_too_small": "Besparelse for lille",
+          "no_prices": "Ingen priser",
+          "no_soc": "Ingen SoC",
+          "error": "Fejl"
+        }
+      },
+      "charge_start": {
+        "name": "Ladestart"
+      },
+      "charge_end": {
+        "name": "Ladeslut"
+      },
+      "average_price": {
+        "name": "Gennemsnitspris i ladevindue"
+      },
+      "reference_price": {
+        "name": "Gennemsnitspris for perioden"
+      },
+      "estimated_cost": {
+        "name": "Estimeret ladeomkostning"
+      },
+      "grid_energy": {
+        "name": "Energi fra nettet"
+      }
+    },
+    "binary_sensor": {
+      "charge_window_active": {
+        "name": "Ladevindue aktivt"
+      }
+    },
+    "switch": {
+      "automatic_control": {
+        "name": "Automatisk styring"
+      }
+    }
+  }
+}
