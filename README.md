@@ -2,6 +2,8 @@
 
 Home Assistant-integration der ud fra elpriserne finder det **billigste tidspunkt at oplade husbatteriet fra nettet** og selv programmerer en **Growatt SPH** (fx SPH 3600) via **Solar Assistant**.
 
+📖 **English documentation:** https://aalundrts.github.io/SolarInterface/
+
 ## Sådan virker det
 
 1. Priserne læses fra en eksisterende pris-sensor med `raw_today`/`raw_tomorrow`-attributter – fx [Energi Data Service](https://github.com/MTrab/energidataservice) (kan inkludere nettarif og afgifter) eller [Nordpool](https://github.com/custom-components/nordpool). Både time- og kvarterpriser understøttes.

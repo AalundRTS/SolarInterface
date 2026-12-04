@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battery Charge Planner – Home Assistant integration</title>
+  <meta name="description" content="Charge your house battery from the grid when electricity is cheapest. Home Assistant integration for Growatt SPH inverters via Solar Assistant.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Roboto+Mono&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <div class="logo"><span class="mdi mdi-home-battery"></span></div>
+    <div class="title">Battery Charge Planner<small>Home Assistant integration</small></div>
+    <nav>
+      <a href="#installation">Installation</a>
+      <a href="#configuration">Configuration</a>
+      <a href="#entities">Entities</a>
+      <a href="https://github.com/AalundRTS/SolarInterface"><span class="mdi mdi-github"></span> GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="inner">
+    <div>
+      <span class="pill">Growatt SPH</span><span class="pill">Solar Assistant</span><span class="pill">Energi Data Service</span><span class="pill">Nord Pool</span>
+      <h1>Charge your house battery when electricity is cheapest</h1>
+      <p>Battery Charge Planner reads the electricity prices for today and tomorrow, finds the cheapest time to charge your battery from the grid, and programs your Growatt SPH inverter through Solar Assistant for you.</p>
+      <div class="badges">
+        <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AalundRTS&amp;repository=SolarInterface&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open the repository in HACS."></a>
+        <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=battery_charge_planner"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Open your Home Assistant instance and start setting up Battery Charge Planner."></a>
+      </div>
+    </div>
+
+    <figure class="figure" style="margin:0">
+      <div class="ha-card">
+        <div class="card-header">Battery charging</div>
+        <div class="card-content">
+          <div class="entity-row"><span class="mdi mdi-robot"></span><span class="name">Automatic control</span><span class="toggle"></span></div>
+          <div class="entity-row"><span class="mdi mdi-information-outline"></span><span class="name">Status</span><span class="state"><span class="state-badge blue">Scheduled in inverter</span></span></div>
+          <div class="entity-row"><span class="mdi mdi-clock-start"></span><span class="name">Charge start</span><span class="state">Tomorrow 02:00</span></div>
+          <div class="entity-row"><span class="mdi mdi-clock-end"></span><span class="name">Charge end</span><span class="state">Tomorrow 03:44</span></div>
+          <div class="entity-row"><span class="mdi mdi-cash"></span><span class="name">Charge window average price</span><span class="state">0.78 kr/kWh</span></div>
+          <div class="entity-row"><span class="mdi mdi-cash-multiple"></span><span class="name">Estimated charge cost</span><span class="state">4.07</span></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#prerequisites">Prerequisites</a></li>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#configuration">Configuration</a></li>
+      <li><a href="#options">Changing options</a></li>
+      <li><a href="#entities">Entities</a></li>
+      <li><a href="#status">Status values</a></li>
+      <li><a href="#dashboard">Dashboard example</a></li>
+      <li><a href="#automations">Automation examples</a></li>
+      <li><a href="#scheduling">Scheduling details</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#removal">Removing the integration</a></li>
+    </ul>
+  </aside>
+
+  <main>
+
+    <h2 id="how-it-works">How it works</h2>
+
+    <div class="features">
+      <div class="ha-card feature"><span class="mdi mdi-chart-bar"></span><h4>Reads prices</h4><p>Uses your existing price sensor, including grid tariffs and taxes. Hourly and 15-minute prices are supported.</p></div>
+      <div class="ha-card feature"><span class="mdi mdi-calculator-variant"></span><h4>Calculates need</h4><p>Battery state of charge, capacity, charge power and efficiency decide how long charging takes.</p></div>
+      <div class="ha-card feature"><span class="mdi mdi-magnify"></span><h4>Finds the cheapest window</h4><p>Searches all known prices for the cheapest continuous period of that length.</p></div>
+      <div class="ha-card feature"><span class="mdi mdi-cog-transfer"></span><h4>Programs the inverter</h4><p>Writes the window to the Growatt "Battery first" time slot. The inverter charges on its own, even if Home Assistant goes down.</p></div>
+    </div>
+
+    <figure class="figure">
+      <div class="ha-card">
+        <div class="card-header">Electricity price</div>
+        <div class="chart">
+          <div class="bars">
+            <div class="bar past" style="height:81%" title="16:00 – 2.90"></div>
+            <div class="bar" style="height:94%" title="17:00 – 3.40"></div>
+            <div class="bar" style="height:100%" title="18:00 – 3.60"></div>
+            <div class="bar" style="height:86%" title="19:00 – 3.10"></div>
+            <div class="bar" style="height:72%" title="20:00 – 2.60"></div>
+            <div class="bar" style="height:61%" title="21:00 – 2.20"></div>
+            <div class="bar" style="height:53%" title="22:00 – 1.90"></div>
+            <div class="bar" style="height:44%" title="23:00 – 1.60"></div>
+            <div class="bar" style="height:36%" title="00:00 – 1.30"></div>
+            <div class="bar" style="height:31%" title="01:00 – 1.10"></div>
+            <div class="bar cheap" style="height:22%" title="02:00 – 0.80"></div>
+            <div class="bar cheap" style="height:21%" title="03:00 – 0.75"></div>
+            <div class="bar" style="height:25%" title="04:00 – 0.90"></div>
+            <div class="bar" style="height:33%" title="05:00 – 1.20"></div>
+            <div class="bar" style="height:53%" title="06:00 – 1.90"></div>
+            <div class="bar" style="height:72%" title="07:00 – 2.60"></div>
+            <div class="bar" style="height:78%" title="08:00 – 2.80"></div>
+            <div class="bar" style="height:67%" title="09:00 – 2.40"></div>
+            <div class="bar" style="height:56%" title="10:00 – 2.00"></div>
+            <div class="bar" style="height:50%" title="11:00 – 1.80"></div>
+            <div class="bar" style="height:47%" title="12:00 – 1.70"></div>
+            <div class="bar" style="height:53%" title="13:00 – 1.90"></div>
+            <div class="bar" style="height:61%" title="14:00 – 2.20"></div>
+            <div class="bar" style="height:72%" title="15:00 – 2.60"></div>
+          </div>
+          <div class="axis">
+            <span>16</span><span></span><span>18</span><span></span><span>20</span><span></span><span>22</span><span></span><span>00</span><span></span><span>02</span><span></span><span>04</span><span></span><span>06</span><span></span><span>08</span><span></span><span>10</span><span></span><span>12</span><span></span><span>14</span><span></span>
+          </div>
+          <div class="legend">
+            <span><i style="background:#cfd8dc"></i>Now</span>
+            <span><i style="background:#b3e5fc"></i>Known prices</span>
+            <span><i style="background:#43a047"></i>Cheapest charge window</span>
+          </div>
+        </div>
+      </div>
+      <figcaption>Example: a 6 kWh battery at 20 % needs about 5.2 kWh from the grid (92 % efficiency). At 3 kW that takes 1 h 44 min, and the cheapest window is 02:00–03:44 at an average of 0.78 kr/kWh.</figcaption>
+    </figure>
+
+    <p>The plan is recalculated every 5 minutes, whenever the price sensor updates, and exactly at the start and end of the charge window. A window that has already started is never moved. Once the window has ended, the time slot is switched off again so the inverter doesn't repeat it the next day.</p>
+
+    <h2 id="prerequisites">Prerequisites</h2>
+
+    <ul>
+      <li>Home Assistant <strong>2024.12</strong> or newer.</li>
+      <li>A <strong>Growatt SPH</strong> hybrid inverter (tested with the SPH 3600) connected to <a href="https://solar-assistant.io/">Solar Assistant</a>.</li>
+      <li>Solar Assistant connected to Home Assistant over MQTT with <a href="https://solar-assistant.io/help/home-assistant/setup">Home Assistant discovery</a> turned on, so the Growatt entities show up in Home Assistant.</li>
+      <li>A price sensor that has <code>raw_today</code> and <code>raw_tomorrow</code> attributes, for example:
+        <ul>
+          <li><a href="https://github.com/MTrab/energidataservice">Energi Data Service</a> (recommended in Denmark; can include grid tariffs and taxes)</li>
+          <li><a href="https://github.com/custom-components/nordpool">Nord Pool</a> (custom integration)</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="important"><span class="mdi mdi-alert"></span>
+      <p><strong>Allow setting changes in Solar Assistant.</strong> Changing inverter settings over MQTT is turned off by default. In Solar Assistant, go to <strong>Configuration</strong> &rarr; <strong>MQTT Broker</strong> &rarr; <strong>Configure</strong> and set <strong>Allow setting changes</strong> to <em>Enabled</em>. Without this, Solar Assistant ignores every change the planner makes.</p>
+    </div>
+
+    <h2 id="installation">Installation</h2>
+
+    <h3>Option 1: HACS (recommended)</h3>
+    <p>
+      <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AalundRTS&amp;repository=SolarInterface&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open the repository in HACS." style="height:32px"></a>
+    </p>
+    <ol class="steps">
+      <li>Open <strong>HACS</strong> in Home Assistant.</li>
+      <li>Select the three dots <span class="mdi mdi-dots-vertical"></span> in the top right corner and choose <strong>Custom repositories</strong>.</li>
+      <li>Enter <code>https://github.com/AalundRTS/SolarInterface</code> as the repository, select <strong>Integration</strong> as the type and select <strong>Add</strong>.</li>
+      <li>Search for <strong>Battery Charge Planner</strong>, open it and select <strong>Download</strong>.</li>
+      <li>Restart Home Assistant: <strong>Settings</strong> &rarr; <strong>System</strong> &rarr; <span class="mdi mdi-power"></span> &rarr; <strong>Restart Home Assistant</strong>.</li>
+    </ol>
+
+    <h3>Option 2: Manual</h3>
+    <ol class="steps">
+      <li>Download the <a href="https://github.com/AalundRTS/SolarInterface/archive/refs/heads/main.zip">latest source code</a>.</li>
+      <li>Copy the folder <code>custom_components/battery_charge_planner</code> into the <code>custom_components</code> folder in your Home Assistant configuration directory (create it if it doesn't exist). You should end up with <code>config/custom_components/battery_charge_planner/manifest.json</code>.</li>
+      <li>Restart Home Assistant.</li>
+    </ol>
+
+    <h2 id="configuration">Configuration</h2>
+
+    <p>
+      <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=battery_charge_planner"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Open your Home Assistant instance and start setting up Battery Charge Planner." style="height:32px"></a>
+    </p>
+    <ol class="steps">
+      <li>Go to <strong>Settings</strong> &rarr; <strong>Devices &amp; services</strong>.</li>
+      <li>Select <strong>+ Add integration</strong> in the bottom right corner.</li>
+      <li>Search for and select <strong>Battery Charge Planner</strong>.</li>
+      <li>Fill in the form below and select <strong>Submit</strong>. Most fields are pre-filled with the entity IDs Solar Assistant normally creates for a Growatt SPH.</li>
+    </ol>
+
+    <figure class="figure">
+      <div class="ha-card ha-dialog">
+        <div class="dialog-title">Battery Charge Planner <span class="mdi mdi-close"></span></div>
+        <div class="dialog-body">
+          Finds the cheapest time to charge the house battery from the grid and programs the Growatt SPH 'Battery first' time slot via Solar Assistant.
+
+          <div class="field"><label>Name*</label>Batteriladning</div>
+
+          <div class="dialog-section">Prices and battery</div>
+          <div class="field"><label>Electricity price sensor*</label><span class="mdi mdi-currency-usd"></span><span>Energi Data Service<span class="eid">sensor.energi_data_service</span></span></div>
+          <div class="helper">Sensor with raw_today/raw_tomorrow attributes, e.g. Energi Data Service or Nordpool (incl. tariffs).</div>
+          <div class="field"><label>Battery state of charge sensor*</label><span class="mdi mdi-battery-50"></span><span>Growatt SPH Battery state of charge<span class="eid">sensor.growatt_sph_battery_state_of_charge</span></span></div>
+          <div class="field"><label>Battery capacity*</label>6<span class="unit">kWh</span></div>
+          <div class="field"><label>Grid charge power*</label>3<span class="unit">kW</span></div>
+          <div class="field"><label>Charge efficiency*</label>92<span class="unit">%</span></div>
+          <div class="field"><label>Target state of charge*</label>100<span class="unit">%</span></div>
+          <div class="field empty"><label>Maximum price</label>No limit</div>
+          <div class="field"><label>Minimum saving*</label>0</div>
+
+          <div class="dialog-section">Inverter (Solar Assistant)</div>
+          <div class="field"><label>Battery first slot 1 start*</label><span class="mdi mdi-clock-outline"></span><span>Battery first slot 1 start<span class="eid">select.growatt_sph_battery_first_slot_1_start</span></span></div>
+          <div class="field"><label>Battery first slot 1 end*</label><span class="mdi mdi-clock-outline"></span><span>Battery first slot 1 end<span class="eid">select.growatt_sph_battery_first_slot_1_end</span></span></div>
+          <div class="field"><label>Battery first slot 1 enabled*</label><span class="mdi mdi-toggle-switch"></span><span>Battery first slot 1 enabled<span class="eid">switch.growatt_sph_battery_first_slot_1_enabled</span></span></div>
+          <div class="field empty"><label>Battery first slot 2 start / end / enabled</label>Optional</div>
+          <div class="field"><label>Battery first stop charge SoC</label><span class="mdi mdi-numeric"></span><span>Battery first stop charge<span class="eid">number.growatt_sph_battery_first_stop_charge</span></span></div>
+          <div class="field"><label>Battery first charge rate</label><span class="mdi mdi-numeric"></span><span>Battery first charge rate<span class="eid">number.growatt_sph_battery_first_charge_rate</span></span></div>
+          <div class="field"><label>Charge rate to set*</label>100<span class="unit">%</span></div>
+          <div class="field empty"><label>AC (grid) charge switch</label>Optional</div>
+        </div>
+        <div class="dialog-actions"><span class="ha-btn">Submit</span></div>
+      </div>
+      <figcaption>The setup dialog. The section headings are added here for readability.</figcaption>
+    </figure>
+
+    <h3>Configuration options</h3>
+
+    <table>
+      <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Name</strong></td><td><code>Batteriladning</code></td><td>Name of the device. Entity IDs are based on it.</td></tr>
+        <tr><td><strong>Electricity price sensor</strong></td><td>–</td><td>A sensor with <code>raw_today</code> / <code>raw_tomorrow</code> attributes. Its unit (for example <code>kr/kWh</code>) is reused by the price sensors.</td></tr>
+        <tr><td><strong>Battery state of charge sensor</strong></td><td><code>sensor.growatt_sph_battery_state_of_charge</code></td><td>Current battery level in %.</td></tr>
+        <tr><td><strong>Battery capacity</strong></td><td>6 kWh</td><td>Usable battery capacity.</td></tr>
+        <tr><td><strong>Grid charge power</strong></td><td>3 kW</td><td>Power drawn from the grid while charging. The SPH 3600 charges at roughly 3 kW.</td></tr>
+        <tr><td><strong>Charge efficiency</strong></td><td>92 %</td><td>Share of the grid energy that ends up in the battery.</td></tr>
+        <tr><td><strong>Target state of charge</strong></td><td>100 %</td><td>Charge up to this level. Also written to <em>Battery first stop charge SoC</em>, so the inverter stops by itself.</td></tr>
+        <tr><td><strong>Maximum price</strong></td><td>empty</td><td>Only charge when the average price in the window is at or below this value. Leave empty for no limit.</td></tr>
+        <tr><td><strong>Minimum saving</strong></td><td>0</td><td>Only charge when the average price of the rest of the known period is at least this much higher than the window's average price.</td></tr>
+        <tr><td><strong>Battery first slot 1 start / end / enabled</strong></td><td>Solar Assistant defaults</td><td>The inverter time slot the planner controls. Time entities can be <code>select</code>, <code>time</code>, <code>input_datetime</code> or <code>text</code>; the enable entity can be a <code>switch</code> or <code>input_boolean</code>.</td></tr>
+        <tr><td><strong>Battery first slot 2 start / end / enabled</strong></td><td>empty</td><td>Optional. Lets a window cross midnight (for example 23:00–02:00): slot 1 covers the evening, slot 2 the morning. Fill in all three or none. Without slot 2, windows are kept within one calendar day.</td></tr>
+        <tr><td><strong>Battery first stop charge SoC</strong></td><td><code>number.growatt_sph_battery_first_stop_charge</code></td><td>Optional. Set to the target state of charge.</td></tr>
+        <tr><td><strong>Battery first charge rate</strong> / <strong>Charge rate to set</strong></td><td><code>number.growatt_sph_battery_first_charge_rate</code> / 100 %</td><td>Optional. The charge rate entity is set to this value when a window is scheduled.</td></tr>
+        <tr><td><strong>AC (grid) charge switch</strong></td><td>empty</td><td>Optional. Turned on when a window is scheduled, if your Solar Assistant exposes an AC charge switch.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="tip"><span class="mdi mdi-lightbulb-on-outline"></span>
+      <p>To find the exact entity IDs on your system, go to <strong>Settings</strong> &rarr; <strong>Devices &amp; services</strong> &rarr; <strong>MQTT</strong> &rarr; your Growatt device, and look for entities with <em>Battery first</em> in the name.</p>
+    </div>
+
+    <div class="important"><span class="mdi mdi-alert"></span>
+      <p>The planner takes over <strong>Battery first slot 1</strong> (and slot 2, if configured). Don't use these slots for anything else, and don't change them by hand while <em>Automatic control</em> is on.</p>
+    </div>
+
+    <h3>Turn on automatic control</h3>
+    <p>After setup the planner only <em>calculates</em>. Nothing is written to the inverter until you turn on the <strong>Automatic control</strong> switch. Check that the status and charge window look right first, then turn it on. The switch keeps its state when Home Assistant restarts.</p>
+
+    <div class="mock-row">
+      <div class="ha-card">
+        <div class="integration-tile">
+          <div class="icon"><span class="mdi mdi-home-battery"></span></div>
+          <div class="meta"><b>Batteriladning</b><span>Battery Charge Planner &middot; 1 device &middot; 9 entities</span></div>
+        </div>
+        <div class="card-actions"><span class="ha-btn">Configure</span><span class="ha-btn">Devices</span></div>
+      </div>
+      <div class="ha-card">
+        <div class="card-content" style="padding-top:12px">
+          <div class="entity-row"><span class="mdi mdi-robot"></span><span class="name">Automatic control</span><span class="toggle off"></span></div>
+          <div class="entity-row"><span class="mdi mdi-information-outline"></span><span class="name">Status</span><span class="state"><span class="state-badge grey">Planned</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="options">Changing options</h2>
+    <p>All settings can be changed later without removing the integration:</p>
+    <ol class="steps">
+      <li>Go to <strong>Settings</strong> &rarr; <strong>Devices &amp; services</strong> &rarr; <strong>Battery Charge Planner</strong>.</li>
+      <li>Select <strong>Configure</strong>.</li>
+      <li>Change the values and select <strong>Submit</strong>. The integration reloads automatically. To remove an optional entity, clear the field.</li>
+    </ol>
+
+    <h2 id="entities">Entities</h2>
+    <p>The integration creates one device with the entities below. The entity IDs depend on the name you chose and the language of your Home Assistant. The examples use the name <em>Battery Planner</em> with English as the language.</p>
+
+    <table>
+      <thead><tr><th>Entity</th><th>Example ID</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mdi mdi-robot"></span> Automatic control</td><td><code>switch.battery_planner_automatic_control</code></td><td>Turns writing the plan to the inverter on or off. When switched off, the planner's time slots are disabled.</td></tr>
+        <tr><td><span class="mdi mdi-information-outline"></span> Status</td><td><code>sensor.battery_planner_status</code></td><td>What the planner is doing right now. See <a href="#status">status values</a>.</td></tr>
+        <tr><td><span class="mdi mdi-clock-start"></span> Charge start</td><td><code>sensor.battery_planner_charge_start</code></td><td>Start of the cheapest charge window (timestamp).</td></tr>
+        <tr><td><span class="mdi mdi-clock-end"></span> Charge end</td><td><code>sensor.battery_planner_charge_end</code></td><td>End of the cheapest charge window (timestamp).</td></tr>
+        <tr><td><span class="mdi mdi-cash"></span> Charge window average price</td><td><code>sensor.battery_planner_charge_window_average_price</code></td><td>Average price in the window, in the price sensor's unit.</td></tr>
+        <tr><td><span class="mdi mdi-chart-line"></span> Average price for the period</td><td><code>sensor.battery_planner_average_price_for_the_period</code></td><td>Average of all remaining known prices. Used for <em>Minimum saving</em>.</td></tr>
+        <tr><td><span class="mdi mdi-cash-multiple"></span> Estimated charge cost</td><td><code>sensor.battery_planner_estimated_charge_cost</code></td><td>Grid energy &times; average price.</td></tr>
+        <tr><td><span class="mdi mdi-transmission-tower-import"></span> Grid energy needed</td><td><code>sensor.battery_planner_grid_energy_needed</code></td><td>kWh taken from the grid during the window.</td></tr>
+        <tr><td><span class="mdi mdi-battery-charging"></span> Charge window active</td><td><code>binary_sensor.battery_planner_charge_window_active</code></td><td>On while the charge window is running.</td></tr>
+      </tbody>
+    </table>
+
+    <p>The <strong>Status</strong> sensor has these extra attributes:</p>
+    <table>
+      <thead><tr><th>Attribute</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>reason</code></td><td>Result of the calculation (<code>planned</code>, <code>battery_full</code>, <code>price_too_high</code>, …).</td></tr>
+        <tr><td><code>should_charge</code></td><td><code>true</code> if the planner thinks charging is worth it.</td></tr>
+        <tr><td><code>soc</code></td><td>The state of charge used for the calculation.</td></tr>
+        <tr><td><code>duration_minutes</code></td><td>Length of the charge window.</td></tr>
+        <tr><td><code>window</code></td><td>The price intervals in the window, each with <code>start</code>, <code>end</code> and <code>price</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="status">Status values</h2>
+    <table>
+      <thead><tr><th>State</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="state-badge grey">Planned</span> <code>planned</code></td><td>A charge window was found. <em>Automatic control</em> is off, so nothing is written to the inverter.</td></tr>
+        <tr><td><span class="state-badge orange">Waiting to schedule</span> <code>waiting</code></td><td>A window was found but is too far ahead to program yet (see <a href="#scheduling">scheduling details</a>). It will be written automatically later.</td></tr>
+        <tr><td><span class="state-badge blue">Scheduled in inverter</span> <code>scheduled</code></td><td>The window has been written to the inverter's Battery first time slot.</td></tr>
+        <tr><td><span class="state-badge green">Charging</span> <code>charging</code></td><td>The charge window is running now.</td></tr>
+        <tr><td><span class="state-badge grey">Battery full</span> <code>battery_full</code></td><td>The battery is less than 2 % below the target, so no charging is needed.</td></tr>
+        <tr><td><span class="state-badge grey">Price too high</span> <code>price_too_high</code></td><td>The cheapest window is above <em>Maximum price</em>.</td></tr>
+        <tr><td><span class="state-badge grey">Saving too small</span> <code>spread_too_small</code></td><td>The saving compared with the period's average is below <em>Minimum saving</em>.</td></tr>
+        <tr><td><span class="state-badge red">No prices</span> <code>no_prices</code></td><td>The price sensor has no future prices.</td></tr>
+        <tr><td><span class="state-badge red">No SoC</span> <code>no_soc</code></td><td>The state of charge sensor is unavailable.</td></tr>
+        <tr><td><span class="state-badge red">Error</span> <code>error</code></td><td>The inverter could not be programmed, for example because a Solar Assistant entity is unavailable. Check the log.</td></tr>
+      </tbody>
+    </table>
+    <p>With <em>Automatic control</em> on, the time slots are switched off whenever the status is not <code>scheduled</code> or <code>charging</code>.</p>
+
+    <h2 id="dashboard">Dashboard example</h2>
+    <p>Add a card to your dashboard: open the dashboard, select <span class="mdi mdi-pencil"></span> <strong>Edit dashboard</strong> &rarr; <strong>Add card</strong> &rarr; <strong>Manual</strong>, and paste:</p>
+<pre><code>type: entities
+title: Battery charging
+entities:
+  - entity: switch.battery_planner_automatic_control
+  - entity: sensor.battery_planner_status
+  - entity: sensor.growatt_sph_battery_state_of_charge
+    name: Battery
+  - entity: sensor.battery_planner_charge_start
+    format: datetime
+  - entity: sensor.battery_planner_charge_end
+    format: datetime
+  - entity: sensor.battery_planner_charge_window_average_price
+  - entity: sensor.battery_planner_estimated_charge_cost
+  - entity: binary_sensor.battery_planner_charge_window_active</code></pre>
+
+    <figure class="figure" style="max-width:460px">
+      <div class="ha-card">
+        <div class="card-header">Battery charging</div>
+        <div class="card-content">
+          <div class="entity-row"><span class="mdi mdi-robot"></span><span class="name">Automatic control</span><span class="toggle"></span></div>
+          <div class="entity-row"><span class="mdi mdi-information-outline"></span><span class="name">Status</span><span class="state"><span class="state-badge green">Charging</span></span></div>
+          <div class="entity-row"><span class="mdi mdi-battery-50"></span><span class="name">Battery</span><span class="state">47 %</span></div>
+          <div class="entity-row"><span class="mdi mdi-clock-start"></span><span class="name">Charge start</span><span class="state">5 December 2026 02:00</span></div>
+          <div class="entity-row"><span class="mdi mdi-clock-end"></span><span class="name">Charge end</span><span class="state">5 December 2026 03:44</span></div>
+          <div class="entity-row"><span class="mdi mdi-cash"></span><span class="name">Charge window average price</span><span class="state">0.78 kr/kWh</span></div>
+          <div class="entity-row"><span class="mdi mdi-cash-multiple"></span><span class="name">Estimated charge cost</span><span class="state">4.07</span></div>
+          <div class="entity-row"><span class="mdi mdi-battery-charging on"></span><span class="name">Charge window active</span><span class="state">Charging</span></div>
+        </div>
+      </div>
+      <figcaption>The card while the battery is charging.</figcaption>
+    </figure>
+
+    <h2 id="automations">Automation examples</h2>
+
+    <h3>Notify when tonight's charge is scheduled</h3>
+<pre><code>alias: Notify when battery charge is scheduled
+triggers:
+  - trigger: state
+    entity_id: sensor.battery_planner_status
+    to: scheduled
+actions:
+  - action: notify.notify
+    data:
+      title: Battery charging scheduled
+      message: &gt;
+        Charging {{ states('sensor.battery_planner_grid_energy_needed') }} kWh
+        from {{ as_timestamp(states('sensor.battery_planner_charge_start')) | timestamp_custom('%H:%M') }}
+        to {{ as_timestamp(states('sensor.battery_planner_charge_end')) | timestamp_custom('%H:%M') }}
+        at {{ states('sensor.battery_planner_charge_window_average_price') }}
+        {{ state_attr('sensor.battery_planner_charge_window_average_price', 'unit_of_measurement') }}.</code></pre>
+
+    <h3>Use the plan without automatic control</h3>
+    <p>If you prefer to control the inverter yourself, leave <em>Automatic control</em> off and use the <code>binary_sensor</code> in your own automations:</p>
+<pre><code>alias: Charge battery in the cheapest window
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.battery_planner_charge_window_active
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.growatt_sph_work_mode_priority
+    data:
+      option: &gt;
+        {{ 'Battery first' if trigger.to_state.state == 'on' else 'Load first' }}</code></pre>
+
+    <h2 id="scheduling">Scheduling details</h2>
+    <ul>
+      <li><strong>Charge duration</strong> = (target SoC &minus; current SoC) &times; capacity &divide; efficiency &divide; charge power.</li>
+      <li><strong>Cheapest window</strong>: the continuous period of that length with the lowest average price, starting no earlier than now. If there aren't enough future prices, the planner charges as much as the known prices allow.</li>
+      <li><strong>Day-ahead prices</strong>: tomorrow's prices are usually published in the early afternoon. Before that, only the rest of today is considered; the plan is recalculated as soon as the price sensor updates.</li>
+      <li><strong>Daily repeating slots</strong>: Growatt time slots repeat every day. To avoid charging at the wrong time today, a window is only written once its next occurrence is unambiguous &ndash; when it starts within roughly 24 hours minus the window length minus 30 minutes. Until then the status is <code>waiting</code>.</li>
+      <li><strong>Rounding</strong>: when the inverter's start/end are <code>select</code> entities, the start is rounded down and the end rounded up to the nearest available option, so the window is never shortened.</li>
+      <li><strong>Stopping</strong>: the inverter stops at <em>Battery first stop charge SoC</em> (the target). After the window ends, the slot is switched off.</li>
+      <li><strong>Only changes are sent</strong>: entities that already have the right value are not written again, which keeps traffic to the inverter low.</li>
+    </ul>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+
+    <h3>Status is "Error"</h3>
+    <p>One of the inverter entities is unavailable or rejected the change. Check that Solar Assistant is online and that <strong>Allow setting changes</strong> is enabled. In Solar Assistant's MQTT topic <code>solar_assistant/set/response_message/state</code> you can see the reply to each change (<code>Saved</code> or an error).</p>
+
+    <h3>Status is "No prices"</h3>
+    <p>Open <strong>Developer tools</strong> &rarr; <strong>States</strong>, find your price sensor and check that <code>raw_today</code> contains a list of prices. The setup form rejects sensors without this attribute.</p>
+
+    <h3>The window never crosses midnight</h3>
+    <p>This is intentional when slot 2 is not configured. Add the Battery first slot 2 entities under <strong>Configure</strong> to allow windows like 23:00&ndash;02:00.</p>
+
+    <h3>Debug logging</h3>
+    <p>Add this to <code>configuration.yaml</code> and restart Home Assistant to see every calculation and every service call:</p>
+<pre><code>logger:
+  default: warning
+  logs:
+    custom_components.battery_charge_planner: debug</code></pre>
+    <p>You can also enable debug logging from <strong>Settings</strong> &rarr; <strong>Devices &amp; services</strong> &rarr; <strong>Battery Charge Planner</strong> &rarr; <span class="mdi mdi-dots-vertical"></span> &rarr; <strong>Enable debug logging</strong>.</p>
+
+    <div class="note"><span class="mdi mdi-information"></span>
+      <p>Found a bug or have an idea? <a href="https://github.com/AalundRTS/SolarInterface/issues">Open an issue on GitHub</a>.</p>
+    </div>
+
+    <h2 id="removal">Removing the integration</h2>
+    <ol class="steps">
+      <li>Turn off <strong>Automatic control</strong>. This disables the Battery first time slot(s) the planner used.</li>
+      <li>Go to <strong>Settings</strong> &rarr; <strong>Devices &amp; services</strong> &rarr; <strong>Battery Charge Planner</strong>, select <span class="mdi mdi-dots-vertical"></span> and choose <strong>Delete</strong>.</li>
+      <li>If installed through HACS, remove it in HACS as well, then restart Home Assistant.</li>
+    </ol>
+
+  </main>
+</div>
+
+<footer>
+  Battery Charge Planner &middot; <a href="https://github.com/AalundRTS/SolarInterface">AalundRTS/SolarInterface</a> &middot; Not affiliated with Home Assistant, Growatt or Solar Assistant.
+</footer>
+
+</body>
+</html>

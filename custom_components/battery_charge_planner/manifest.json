@@ -4,7 +4,7 @@
   "codeowners": ["@AalundRTS"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/AalundRTS/SolarInterface",
+  "documentation": "https://aalundrts.github.io/SolarInterface/",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/AalundRTS/SolarInterface/issues",
